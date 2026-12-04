@@ -209,7 +209,7 @@ jobs:
         run: |
           $pydir = type ../pydir.txt
           $env:PATH += ";$pydir;$pydir/Scripts"
-          python ..\FELIX-Filo\packaging\NSIS\create_windows_installer.py --source_path ../FELIX-Filo --dist_path . --filename "FELIX-Filo-installer.exe" --version "1.0.0-alpha"
+          python ..\FELIX-Filo\packaging\NSIS\create_windows_installer.py --source_path ../FELIX-Filo --dist_path . --filename "FELIX-Filo-installer.exe" --version "1.2-beta"
         working-directory: dist
 
 #      - name: Sign the Windows exe installer (Powershell)
@@ -230,7 +230,7 @@ jobs:
         run: |
           $pydir = type ../pydir.txt
           $env:PATH += ";$pydir;$pydir/Scripts"
-          python ..\FELIX-Filo\packaging\msi\create_windows_msi.py --source_path ..\FELIX-Filo --dist_path .\FELIX-Filo --filename "FELIX-Filo-installer.msi" --name "FELIX-Filo" --version "1.0.0-alpha"
+          python ..\FELIX-Filo\packaging\msi\create_windows_msi.py --source_path ..\FELIX-Filo --dist_path .\FELIX-Filo --filename "FELIX-Filo-installer.msi" --name "FELIX-Filo" --version "1.2-beta"
         working-directory: dist
 
 #      - name: Sign the Windows msi installer (Powershell)

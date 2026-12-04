@@ -208,8 +208,8 @@ class CuraEngineBackend(QObject, Backend):
         )
         self._slicing_error_message.addAction(
             action_id = "report_bug",
-            name = catalog.i18nc("@message:button", "Report a bug"),
-            description = catalog.i18nc("@message:description", "Report a bug on UltiMaker Cura's issue tracker."),
+            name = catalog.i18nc("@message:button", "Contact support"),
+            description = catalog.i18nc("@message:description", "Contact FELIX Printers customer support ."),
             icon = "[no_icon]"
         )
         self._slicing_error_message.actionTriggered.connect(self._reportBackendError)

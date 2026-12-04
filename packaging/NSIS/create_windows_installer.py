@@ -5,6 +5,7 @@
 import os
 import argparse  # Command line arguments parsing and help.
 import subprocess
+import re
 import semver
 
 import shutil
@@ -15,12 +16,17 @@ from pathlib import Path
 from jinja2 import Template
 
 
+def parse_version(version: str) -> semver.Version:
+    """Parse the version, also accepting a missing patch number (e.g. "1.2-beta" is read as "1.2.0-beta")."""
+    return semver.Version.parse(re.sub(r"^(\d+)\.(\d+)(?=$|[-+])", r"\1.\2.0", version))
+
+
 def generate_nsi(source_path: str, dist_path: str, filename: str, version: str):
     dist_loc = Path(os.getcwd(), dist_path)
     source_loc = Path(os.getcwd(), source_path)
     instdir = Path("$INSTDIR")
     dist_paths = [p.relative_to(dist_loc.joinpath("FELIX-Filo")) for p in sorted(dist_loc.joinpath("FELIX-Filo").rglob("*")) if p.is_file()]
-    parsed_version = semver.Version.parse(version)
+    parsed_version = parse_version(version)
     mapped_out_paths = {}
     for dist_path in dist_paths:
         if "__pycache__" not in dist_path.parts:

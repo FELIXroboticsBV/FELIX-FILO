@@ -172,7 +172,7 @@ jobs:
           APPIMAGE_NAME="FELIX-Filo-Linux-v${{ steps.setup-environment.outputs.package_version }}.AppImage"
           echo "appimage_name=$APPIMAGE_NAME" >> "$GITHUB_OUTPUT"
       
-          python ../FELIX-Filo/packaging/AppImage-builder/create_appimage.py ../dist/FELIX-Filo "1.0-alpha" "$APPIMAGE_NAME"
+          python ../FELIX-Filo/packaging/AppImage-builder/create_appimage.py ../dist/FELIX-Filo "1.2-beta" "$APPIMAGE_NAME"
           chmod +x "$APPIMAGE_NAME"
         working-directory: ./FELIX-Filo
 

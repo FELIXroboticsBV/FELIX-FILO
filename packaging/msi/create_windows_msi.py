@@ -7,11 +7,17 @@ import os
 import shutil
 import subprocess
 import uuid
+import re
 import semver
 from datetime import datetime
 from pathlib import Path
 
 from jinja2 import Template
+
+
+def parse_version(version: str) -> semver.Version:
+    """Parse the version, also accepting a missing patch number (e.g. "1.2-beta" is read as "1.2.0-beta")."""
+    return semver.Version.parse(re.sub(r"^(\d+)\.(\d+)(?=$|[-+])", r"\1.\2.0", version))
 
 
 def work_path(filename: Path) -> Path:
@@ -26,7 +32,7 @@ def generate_wxs(source_path: Path, dist_path: Path, filename: Path, app_name: s
     dist_loc = Path(os.getcwd(), dist_path)
     work_loc = work_path(filename)
     work_loc.mkdir(parents=True, exist_ok=True)
-    parsed_version = semver.Version.parse(version)
+    parsed_version = parse_version(version)
 
     file_associations = [
         {"ext": "stl",   "prog_id": "Cura.model",       "type_description": "Standard Tessellation Language (STL) files",  "section_title": "*.STL files",      "feature_description": "Associate .STL (Standard Tessellation Language) files",     "optional": False,  "extra_exts": []},

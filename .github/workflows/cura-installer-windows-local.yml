@@ -204,6 +204,12 @@ jobs:
           $env:PATH += ";$pydir;$pydir/Scripts"
           python Cura-workflows/runner_scripts/cleanup_distribution.py dist\FELIX-Filo --conandata _cura_sources\conandata.yml --os Windows
 
+      - name: Verify the shipped materials are the FELIX materials
+        run: |
+          $pydir = type pydir.txt
+          $env:PATH += ";$pydir;$pydir/Scripts"
+          python _cura_sources\packaging\verify_materials.py --expected _fdm_materials --shipped dist\FELIX-Filo\share\cura\resources\materials
+
       - name: Create the Windows exe installer (Powershell)
         if: ${{ always() }}
         run: |

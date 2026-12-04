@@ -163,6 +163,9 @@ jobs:
       - name: Remove unused packages in blacklist from "Cura/conandata.yml"
         run: python Cura-workflows/runner_scripts/cleanup_distribution.py dist/FELIX-Filo --conandata _cura_sources/conandata.yml --os Linux
 
+      - name: Verify the shipped materials are the FELIX materials
+        run: python _cura_sources/packaging/verify_materials.py --expected _fdm_materials --shipped dist/FELIX-Filo/share/cura/resources/materials
+
       - name: Create the Linux AppImage (Bash)
         id: create-appimage
         env:

@@ -1,0 +1,31 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "FELIX Filo (FELIX materials only)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/cura_app.py",
+            "python": "${workspaceFolder}/build/generators/cura_venv/bin/python",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.vscode/cura-felix.env",
+            "preLaunchTask": "Generate Cura environment",
+            "args": ["--debug"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "FELIX Filo (all conan materials)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/cura_app.py",
+            "python": "${workspaceFolder}/build/generators/cura_venv/bin/python",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.vscode/cura.env",
+            "preLaunchTask": "Generate Cura environment",
+            "args": ["--debug"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}

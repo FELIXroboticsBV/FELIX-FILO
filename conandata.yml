@@ -3,7 +3,7 @@ commit: "unknown"
 requirements:
   - "cura_resources/5.14.0-alpha.0@felix/release"
   - "uranium/5.14.0-alpha.0@ultimaker/testing"
-  - "curaengine/5.14.0-alpha.0@ultimaker/testing"
+  - "curaengine/5.14.0-alpha.0@ultimaker/testing#56fb6d67f862a6101e29468b51471758"
   - "cura_binary_data/5.14.0-alpha.0@ultimaker/testing"
   - "fdm_materials/5.14.0-alpha.0@felix/release"
   - "dulcificum/5.11.0-alpha.0"

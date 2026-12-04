@@ -35,6 +35,7 @@ from cura.PrinterOutput.Models.PrinterConfigurationModel import PrinterConfigura
 from cura.PrinterOutput.Models.ExtruderConfigurationModel import ExtruderConfigurationModel
 from cura.PrinterOutput.Models.MaterialOutputModel import MaterialOutputModel
 from cura.Settings.CuraContainerRegistry import CuraContainerRegistry
+from cura.Settings.CuraContainerStack import CuraContainerStack
 from cura.Settings.ExtruderManager import ExtruderManager
 from cura.Settings.ExtruderStack import ExtruderStack
 from cura.Settings.cura_empty_instance_containers import (empty_definition_changes_container, empty_variant_container,
@@ -317,9 +318,51 @@ class MachineManager(QObject):
                 extruder_stack.propertyChanged.connect(self._onPropertyChanged)
                 extruder_stack.containersChanged.connect(self._onContainersChanged)
 
+            self._repairStacksWithMissingContainers()
+
             self._onRootMaterialChanged()
 
         self.activeQualityGroupChanged.emit()
+
+    def _repairStacksWithMissingContainers(self) -> None:
+        """Pick default nozzles, materials and quality for an active printer that referred to containers which no
+        longer exist, for instance materials removed by an update. See CuraContainerStack._replaceMissingContainers.
+        """
+
+        global_stack = self._global_container_stack
+        repaired_ids = CuraContainerStack.stacks_with_missing_containers
+        if global_stack is None or not repaired_ids:
+            return
+        stacks = [global_stack] + global_stack.extruderList
+        if not any(stack.getId() in repaired_ids for stack in stacks):
+            return
+
+        Logger.info(f"Picking defaults for printer {global_stack.getName()}, which referred to containers that no longer exist.")
+        machine_node = ContainerTree.getInstance().machines[global_stack.definition.getId()]
+        with postponeSignals(*self._getContainerChangedSignals(), compress = CompressTechnique.CompressPerParameterValue):
+            for position, extruder in enumerate(global_stack.extruderList):
+                if extruder.getId() not in repaired_ids:
+                    continue
+                if extruder.variant == empty_variant_container:
+                    variant_name = machine_node.preferred_variant_name if machine_node.has_variants else "empty"
+                else:
+                    variant_name = extruder.variant.getName()
+                variant_node = machine_node.variants.get(variant_name)
+                if variant_node is None:
+                    Logger.warning(f"Unable to find nozzle {variant_name} for extruder {extruder.getId()}.")
+                    continue
+                self._setVariantNode(str(position), variant_node)
+                self.updateMaterialWithVariant(str(position))  # Keeps the material if it still exists, else picks the preferred one.
+            self._updateQualityWithMaterial()
+
+        for stack in stacks:
+            repaired_ids.discard(stack.getId())
+
+        Message(
+            text = catalog.i18nc("@info:status", "Some materials or profiles of printer {printer} are no longer available. They have been replaced by the defaults; please check the material and profile before slicing.").format(printer = global_stack.getName()),
+            title = catalog.i18nc("@info:title", "Printer settings updated"),
+            message_type = Message.MessageType.WARNING
+        ).show()
 
     def _onActiveExtruderStackChanged(self) -> None:
         self.blurSettings.emit()  # Ensure no-one has focus.

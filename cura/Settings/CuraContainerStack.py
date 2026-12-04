@@ -1,7 +1,9 @@
 # Copyright (c) 2018 Ultimaker B.V.
 # Cura is released under the terms of the LGPLv3 or higher.
 
-from typing import Any, cast, List, Optional, Dict
+import configparser
+import io
+from typing import Any, cast, List, Optional, Dict, Set
 from PyQt6.QtCore import pyqtProperty, pyqtSignal, QObject
 
 from UM.Application import Application
@@ -38,6 +40,10 @@ class CuraContainerStack(ContainerStack):
     This also means that operations on the stack that modifies the container ordering is prohibited and
     will raise an exception.
     """
+
+    stacks_with_missing_containers: Set[str] = set()
+    """IDs of stacks whose profile, material or nozzle no longer existed when they were loaded (for instance because an
+    update of FELIX Filo removed it). MachineManager picks new defaults for these stacks when they become active."""
 
     def __init__(self, container_id: str) -> None:
         super().__init__(container_id)
@@ -294,6 +300,58 @@ class CuraContainerStack(ContainerStack):
 
         super().replaceContainer(index, container, postpone_emit)
 
+    def _replaceMissingContainers(self, serialized: str) -> str:
+        """Replace references to profiles, materials or nozzles that no longer exist by the matching empty container.
+
+        Without this, a single removed material (e.g. after an update that ships a different set of materials) makes
+        the whole printer fail to load, and the user is asked to reset all printers to factory defaults. Stacks that
+        get a replacement are remembered in stacks_with_missing_containers, so MachineManager can pick defaults.
+
+        Only stacks that are already in the current format are handled: the container order of older formats differs,
+        and those are converted by the version upgrade first.
+        """
+
+        fallback_ids = {
+            _ContainerIndexes.QualityChanges: cura_empty_instance_containers.EMPTY_QUALITY_CHANGES_CONTAINER_ID,
+            _ContainerIndexes.Intent: cura_empty_instance_containers.EMPTY_INTENT_CONTAINER_ID,
+            _ContainerIndexes.Quality: cura_empty_instance_containers.EMPTY_QUALITY_CONTAINER_ID,
+            _ContainerIndexes.Material: cura_empty_instance_containers.EMPTY_MATERIAL_CONTAINER_ID,
+            _ContainerIndexes.Variant: cura_empty_instance_containers.EMPTY_VARIANT_CONTAINER_ID,
+        }
+
+        parser = configparser.ConfigParser(interpolation = None)
+        try:
+            parser.read_string(serialized)
+        except configparser.Error:
+            return serialized  # Let the regular deserialization report the problem.
+        if not parser.has_section("containers"):
+            return serialized
+
+        current_setting_version = getattr(Application.getInstance(), "SettingVersion", None)
+        if parser.get("general", "version", fallback = None) != str(self.Version) or \
+                current_setting_version is None or \
+                parser.get("metadata", "setting_version", fallback = None) != str(current_setting_version):
+            return serialized
+
+        stack_id = parser.get("general", "id", fallback = None)
+        registry = ContainerRegistry.getInstance()
+        replaced_any = False
+        for index, fallback_id in fallback_ids.items():
+            container_id = parser.get("containers", str(index), fallback = None)
+            if container_id is None or registry.findContainersMetadata(id = container_id):
+                continue
+            Logger.warning(f"Stack {stack_id} refers to {container_id}, which no longer exists. Using {fallback_id} instead.")
+            parser.set("containers", str(index), fallback_id)
+            replaced_any = True
+
+        if not replaced_any:
+            return serialized
+        if stack_id is not None:
+            CuraContainerStack.stacks_with_missing_containers.add(stack_id)
+        result = io.StringIO()
+        parser.write(result)
+        return result.getvalue()
+
     @override(ContainerStack)
     def deserialize(self, serialized: str, file_name: Optional[str] = None) -> str:
         """Overridden from ContainerStack
@@ -305,6 +363,8 @@ class CuraContainerStack(ContainerStack):
 
         :raise InvalidContainerStackError: Raised when no definition can be found for the stack.
         """
+
+        serialized = self._replaceMissingContainers(serialized)
 
         # update the serialized data first
         serialized = super().deserialize(serialized, file_name)

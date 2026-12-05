@@ -1,6 +1,14 @@
 # FELIX FILO
 
+
+[![Windows Installer](https://github.com/FELIXroboticsBV/FELIX-FILO/actions/workflows/windows.yml/badge.svg)](https://github.com/FELIXroboticsBV/FELIX-FILO/actions/workflows/windows.yml) [![Linux Installer](https://github.com/FELIXroboticsBV/FELIX-FILO/actions/workflows/linux.yml/badge.svg)](https://github.com/FELIXroboticsBV/FELIX-FILO/actions/workflows/linux.yml)
+
 Custom fork of the CURA slicer application to provide first class support for the FELIX printers. 
+
+
+<p align="center">
+<img width="2560" height="1408" alt="image" src="https://github.com/user-attachments/assets/4c770310-a192-4573-86a4-6563d25d362c" />
+</p>
 
 ## Building from source 
 
@@ -23,7 +31,3 @@ Here select and interpreter located in `Build/generator/cura_venv/` this will ma
 <img width="400" height="200" alt="image" src="https://github.com/user-attachments/assets/98d995e2-0106-4ef0-a2bc-d28c72a89122" />
 </p>
 
-
-<p align="center">
-<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/d4959de4-5427-42fa-8bdb-51259fd0b644" />
-</p>

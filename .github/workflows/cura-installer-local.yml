@@ -65,6 +65,14 @@ jobs:
           repository_path: _cura_sources # we don't want the actual sources to interfere with the built conan package
           cura_workflows_branch: main
 
+      - name: Read the FELIX Filo version from conandata.yml
+        id: felix-version
+        run: |
+          version=$(sed -nE 's/^version:[[:space:]]*"?([^"[:space:]]+)"?.*/\1/p' _cura_sources/conandata.yml | head -n 1)
+          test -n "$version" || { echo "::error::No version found in _cura_sources/conandata.yml"; exit 1; }
+          echo "FELIX Filo version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Install FELIX Conan config
         run: |
           conan config install https://github.com/FELIXroboticsBV/conan-config.git
@@ -175,7 +183,7 @@ jobs:
           APPIMAGE_NAME="FELIX-Filo-Linux-v${{ steps.setup-environment.outputs.package_version }}.AppImage"
           echo "appimage_name=$APPIMAGE_NAME" >> "$GITHUB_OUTPUT"
       
-          python ../FELIX-Filo/packaging/AppImage-builder/create_appimage.py ../dist/FELIX-Filo "1.2-beta" "$APPIMAGE_NAME"
+          python ../FELIX-Filo/packaging/AppImage-builder/create_appimage.py ../dist/FELIX-Filo "${{ steps.felix-version.outputs.version }}" "$APPIMAGE_NAME"
           chmod +x "$APPIMAGE_NAME"
         working-directory: ./FELIX-Filo
 

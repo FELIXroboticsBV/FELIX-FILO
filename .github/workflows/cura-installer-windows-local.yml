@@ -68,6 +68,15 @@ jobs:
           python_set_env_vars: false
           cura_workflows_branch: main
 
+      - name: Read the FELIX Filo version from conandata.yml
+        id: felix-version
+        run: |
+          $match = Select-String -Path _cura_sources\conandata.yml -Pattern '^version:\s*"?([^"\s]+)"?'
+          if (-not $match) { throw "No version found in _cura_sources\conandata.yml" }
+          $version = $match.Matches[0].Groups[1].Value
+          Write-Host "FELIX Filo version: $version"
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$version"
+
       - name: Install FELIX Conan config
         run: |
           conan config install https://github.com/FELIXroboticsBV/conan-config.git
@@ -215,7 +224,7 @@ jobs:
         run: |
           $pydir = type ../pydir.txt
           $env:PATH += ";$pydir;$pydir/Scripts"
-          python ..\FELIX-Filo\packaging\NSIS\create_windows_installer.py --source_path ../FELIX-Filo --dist_path . --filename "FELIX-Filo-installer.exe" --version "1.2-beta"
+          python ..\FELIX-Filo\packaging\NSIS\create_windows_installer.py --source_path ../FELIX-Filo --dist_path . --filename "FELIX-Filo-installer.exe" --version "${{ steps.felix-version.outputs.version }}"
         working-directory: dist
 
 #      - name: Sign the Windows exe installer (Powershell)
@@ -236,7 +245,7 @@ jobs:
         run: |
           $pydir = type ../pydir.txt
           $env:PATH += ";$pydir;$pydir/Scripts"
-          python ..\FELIX-Filo\packaging\msi\create_windows_msi.py --source_path ..\FELIX-Filo --dist_path .\FELIX-Filo --filename "FELIX-Filo-installer.msi" --name "FELIX-Filo" --version "1.2-beta"
+          python ..\FELIX-Filo\packaging\msi\create_windows_msi.py --source_path ..\FELIX-Filo --dist_path .\FELIX-Filo --filename "FELIX-Filo-installer.msi" --name "FELIX-Filo" --version "${{ steps.felix-version.outputs.version }}"
         working-directory: dist
 
 #      - name: Sign the Windows msi installer (Powershell)
